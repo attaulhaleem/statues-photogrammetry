@@ -1,5 +1,6 @@
 \documentclass[12pt]{article}
 \usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{subcaption}
@@ -7,21 +8,18 @@
 \usepackage{amsmath}
 \usepackage{multirow}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage[hidelinks]{hyperref}
-\usepackage{minted}
 
-\setminted{
-    autogobble=true,
-    framesep=2mm,
-    fontsize=\footnotesize
-}
+% Left-aligned X column: wraps long text without stretching the spaces
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{1em}
+\setlength{\parskip}{0.5em}
 
-\title{Advanced Computer Vision \& 3D Reconstruction\\Photogrammetric Reconstruction of Statues}
+\title{Photogrammetric Reconstruction of Statues\\\large Advanced Computer Vision \& 3D Reconstruction}
 \author{Atta ul HALEEM}
-\date{\today}
+\date{18 December 2026}
 
 \begin{document}
 
@@ -29,6 +27,75 @@
 
 \section{Datasets}
 
-For the dataset collection, I photographed two statues in the Jardin du Luxembourg, Paris. The first is a bronze copy, installed in 2012, of Auguste Bartholdi's 1889 reduction of \textit{La Liberté éclairant le monde} (the Statue of Liberty). The second is \textit{La Bocca della Verità} (the Mouth of Truth), a marble statue by Jules Blanchard (commissioned 1871). The datasets and the 3D reconstructions are available at \href{https://github.com/attaulhaleem/statues-photogrammetry}{github.com/attaulhaleem/statues-photogrammetry}.
+For the dataset collection, I photographed two statues in the Jardin du Luxembourg, Paris (Figure~\ref{fig:statues}).
+The first is a bronze copy, installed in 2012, of Auguste Bartholdi's 1889 reduction of \textit{La Liberté éclairant le monde} (the Statue of Liberty).
+The second is \textit{La Bocca della Verità} (the Mouth of Truth), a marble statue by Jules Blanchard (commissioned 1871).
+The datasets and the 3D reconstructions are available at \href{https://github.com/attaulhaleem/statues-photogrammetry}{github.com/attaulhaleem/statues-photogrammetry}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[height=7cm]{figures/liberty_3879.jpg}
+        \caption{Statue of Liberty}
+        \label{fig:liberty}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[height=7cm]{figures/bocca_3587.jpg}
+        \caption{Bocca della Verità}
+        \label{fig:bocca}
+    \end{subfigure}
+    \caption{The two statues in the Jardin du Luxembourg}
+    \label{fig:statues}
+\end{figure}
+
+\subsection{Acquisition}
+
+I photographed both statues with the main camera of an iPhone 13 (Table~\ref{tab:camera-settings}).
+I avoided zoom so all images of a dataset share one set of intrinsics (focal length, principal point and distortion).
+However, the main camera uses sensor-shift optical image stabilisation, which cannot be turned off: it moves the sensor to compensate for hand shake, so the principal point may shift slightly between photos.
+I locked focus and exposure on the statue (AE/AF lock) so the statue appears equally sharp and bright in each view, which helps feature matching and gives an even texture; a fixed focus also keeps the focal length constant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Camera settings for dataset acquisition}
+    \label{tab:camera-settings}
+    \begin{tabularx}{\textwidth}{l L}
+        \toprule
+        \textbf{Setting} & \textbf{Value} \\
+        \midrule
+        Device & iPhone 13; main (wide) camera: $f = 5.1$\,mm (26\,mm equivalent), f/1.6 \\
+        Image Format & JPEG; 4032\,$\times$\,3024\,px (12\,MP) \\
+        Zoom \& Flash & 1$\times$ only, no zoom; flash off; Live Photo off \\
+        Focus \& Exposure & AE/AF lock on the statue \\
+        Processing & Photographic Style ``Standard''; ``Prioritize Faster Shooting'' off \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The photos were taken in the late afternoon under a low winter sun.
+To avoid hard shadows and highlights that change between viewpoints, I photographed the statues while they were fully in shade.
+For each statue, I walked several full loops, taking a photo every small step.
+For Bocca della Verità, I also took close-ups of its details (Table~\ref{tab:capture}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Capture of each dataset (6 December 2026)}
+    \label{tab:capture}
+    \begin{tabularx}{\textwidth}{l L L}
+        \toprule
+         & \textbf{Statue of Liberty} & \textbf{Bocca della Verità} \\
+        \midrule
+        Material & Bronze & Marble \\
+        Pedestal Footprint & 87\,$\times$\,87\,cm & 85\,$\times$\,85\,cm \\
+        Images & 185 & 191 \\
+        Time (UTC+1) & 15:23--15:32 & 14:56--15:07 \\
+        Camera Path & 360$^\circ$ loops at 3 heights & 360$^\circ$ loops \& close-ups \\
+        Access & Raised high; surrounding bush & Within reach \\
+        Scale Reference & Pedestal length \& width & Pedestal \& statue features \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \end{document}
