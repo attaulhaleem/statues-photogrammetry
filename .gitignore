@@ -1,0 +1,12 @@
+# Raw photos
+datasets/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+_minted*/
