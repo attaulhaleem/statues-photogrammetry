@@ -36,12 +36,12 @@ The datasets and the 3D reconstructions are available at \href{https://github.co
     \centering
     \begin{subfigure}[b]{0.45\textwidth}
         \centering
-        \includegraphics[height=7cm]{figures/liberty_3879.jpg}
+        \includegraphics[height=5cm]{figures/liberty_3879.jpg}
         \caption{Statue of Liberty}\label{fig:liberty}
     \end{subfigure}
     \begin{subfigure}[b]{0.45\textwidth}
         \centering
-        \includegraphics[height=7cm]{figures/bocca_3587.jpg}
+        \includegraphics[height=5cm]{figures/bocca_3587.jpg}
         \caption{Bocca della Verità}\label{fig:bocca}
     \end{subfigure}
     \caption{The two statues in the Jardin du Luxembourg}\label{fig:statues}
@@ -52,7 +52,8 @@ The datasets and the 3D reconstructions are available at \href{https://github.co
 I photographed both statues with the main camera of an iPhone 13 (Table~\ref{tab:camera-settings}).
 I avoided zoom so all images of a dataset share one set of intrinsics (focal length, principal point and distortion).
 However, the main camera uses sensor-shift optical image stabilisation, which cannot be turned off: it moves the sensor to compensate for hand shake, so the principal point may shift slightly between photos.
-I locked focus and exposure on the statue (AE/AF lock) so the statue appears equally sharp and bright in each view, which keeps the focal length constant and helps feature matching.
+
+I locked focus and exposure on the statue (AE/AF lock): the fixed focus keeps the focal length constant, and the fixed exposure keeps the statue equally bright in every view, which helps feature matching.
 For Bocca della Verità, I re-locked once during the capture, at a nearby focus position.
 
 \begin{table}[htbp]
@@ -73,16 +74,16 @@ For Bocca della Verità, I re-locked once during the capture, at a nearby focus 
 
 The photos were taken in the late afternoon under a low winter sun.
 To avoid hard shadows and highlights that change between viewpoints, I photographed the statues while they were fully in shade.
-For each statue, I walked several full loops, taking a photo every small step.
+For each statue, I walked about four full loops, taking a photo every small step.
 For Bocca della Verità, I also took close-ups of its details (Table~\ref{tab:capture-properties}).
 
-\subsection{Metadata}
+\subsection{Metadata}\label{sec:metadata}
 
 I extracted the EXIF metadata of all images with ExifTool and analysed it with a Python script.
 All images share the same camera, focal length and resolution, and focus and exposure stay constant within each AE/AF lock.
 The compass headings confirm full 360$^\circ$ coverage with no gap wider than 10$^\circ$ (Table~\ref{tab:capture-properties}).
 Converted to pixels, the EXIF focal length (5.1\,mm, 26\,mm equivalent) gives $f \approx 3030$\,px, which I later compare with the focal length estimated by self-calibration.
-GPS positions are only accurate to about 15\,m, so I scale the models with tape measurements I took instead.
+GPS positions are only accurate to about 15\,m, so I scale the models with my own tape measurements.
 
 \begin{table}[htbp]
     \centering
@@ -91,16 +92,124 @@ GPS positions are only accurate to about 15\,m, so I scale the models with tape 
         \toprule
          & \textbf{Statue of Liberty} & \textbf{Bocca della Verità} \\
         \midrule
-        Material & Bronze & Marble \\
-        Pedestal Footprint & 87\,$\times$\,87\,cm & 85\,$\times$\,85\,cm \\
         Images & 183 & 187 \\
         Date \& Time & 6 Dec 2026; 15:24--15:32 (CET) & 6 Dec 2026; 14:56--15:05 (CET) \\
         Camera Path & 4 loops at 3 heights, ${\approx}7^\circ$ apart & 4 loops, ${\approx}9^\circ$ apart \& close-ups \\
         Camera Tilt & $+11^\circ$ to $+31^\circ$ & $-12^\circ$ to $+40^\circ$ \\
         Access & Raised high; surrounded by bush & Within reach \\
         Scale Reference & Pedestal length \& width & Pedestal \& statue features \\
+        Pedestal Footprint & 87\,$\times$\,87\,cm & 85\,$\times$\,85\,cm \\
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\section{Reconstruction}
+
+I processed both datasets in Agisoft Metashape Professional 2.3.2 on a MacBook Air (Apple M4, 16\,GB RAM), with one chunk per statue (Table~\ref{tab:processing}).
+
+\subsection{Alignment}
+
+Metashape rates the quality of each image from 0 to 1, based on the sharpness of its sharpest region.
+All images scored above the recommended threshold of 0.5, so I kept all of them: the lowest scores were 0.78 for Liberty and 0.58 for Bocca, where the close-ups score lowest.
+
+Alignment detects key points in each image, matches them across images and, with Structure from Motion (SfM), estimates the camera poses, the intrinsics (self-calibration) and the 3D positions of the matched points (tie points).
+A bundle adjustment then refines all of them together by minimising the reprojection error.
+All images of a chunk form a single calibration group, initialised from the EXIF with $f = 3028$\,px, matching the value in Section~\ref{sec:metadata}.
+I disabled the camera GPS positions so that their 15\,m error does not affect the scale of the model.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Metashape processing settings}\label{tab:processing}
+    \begin{tabularx}{\textwidth}{l L}
+        \toprule
+        \textbf{Step} & \textbf{Settings} \\
+        \midrule
+        Image Quality & Estimated for all images; threshold 0.5 \\
+        Alignment & Accuracy High (full resolution); generic preselection; key point limit 40\,000; tie point limit 10\,000; adaptive camera model fitting; camera GPS disabled \\
+        Optimisation & Tie point filters (levels for Liberty / Bocca): reconstruction uncertainty 25 / 13; projection accuracy 3 / 3.5; reprojection error 0.9 then 0.7 / 1.0 then 0.8; optimised $f$, $c_x$, $c_y$, $k_1$--$k_3$, $p_1$, $p_2$ \\
+        Depth Maps & Quality High (half resolution); depth filtering Mild; up to 16 neighbouring images \\
+        Point Cloud & From depth maps; point colours and confidence calculated; cleaned manually \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+All images of both datasets aligned (Table~\ref{tab:alignment}).
+Metashape reports the reprojection error in pixels and normalised by the size of each key point, since a key point detected at a coarser image scale is located less precisely.
+The normalised RMS error is below 0.5 for both datasets, while the maximum errors show a few outliers.
+
+\subsection{Optimisation}
+
+To remove unreliable tie points, I filtered them by three criteria, following the iterative approach of the USGS Metashape workflow~\cite{over2021}: reconstruction uncertainty (points poorly constrained by the viewing geometry), projection accuracy (points located imprecisely) and reprojection error (wrong matches).
+I removed at most about half of the points with each of the first two criteria, then 10--15\,\% per round in two rounds of reprojection error, and re-ran the bundle adjustment after the first two filters and after each round.
+This kept about a fifth of the tie points and brought the RMS reprojection error below 1\,px for both datasets, with all cameras still aligned (Table~\ref{tab:alignment}).
+The calibrated focal lengths, 3057 and 3050\,px, are within 1\,\% of the EXIF-based value of 3028\,px (Section~\ref{sec:metadata}) and differ by only 0.2\,\%, although the two datasets were calibrated independently.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Alignment and optimisation results}\label{tab:alignment}
+    \small
+    \begin{tabular}{l rr rr}
+        \toprule
+         & \multicolumn{2}{c}{\textbf{Statue of Liberty}} & \multicolumn{2}{c}{\textbf{Bocca della Verità}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+         & Aligned & Optimised & Aligned & Optimised \\
+        \midrule
+        Aligned Images & 183/183 & 183/183 & 187/187 & 187/187 \\
+        Tie Points & 215\,258 & 47\,173 & 267\,350 & 56\,384 \\
+        RMS Reprojection Error & 0.46 (1.87\,px) & 0.30 (0.72\,px) & 0.47 (1.93\,px) & 0.34 (0.94\,px) \\
+        Max Reprojection Error & 1.42 (58.4\,px) & 0.99 (4.2\,px) & 1.46 (78.7\,px) & 1.37 (8.4\,px) \\
+        Mean Key Point Size & 4.33\,px & 2.36\,px & 4.32\,px & 2.62\,px \\
+        Focal Length $f$ & 3055.7\,px & 3057.1\,px & 3055.0\,px & 3050.3\,px \\
+        Principal Point $(c_x, c_y)$ & $(-8.4, -12.4)$ & $(-7.8, -25.2)$ & $(-6.9, 10.1)$ & $(-19.4, 1.6)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Dense Reconstruction}
+
+From the optimised cameras, Metashape computes a depth map for each image by stereo matching it with up to 16 overlapping images.
+I used High quality, which matches the images at half resolution (2016\,$\times$\,1512\,px, about 1.3\,mm per pixel at 2\,m), and Mild depth filtering, which removes outliers but keeps small details such as the crown rays of Liberty.
+Metashape then fuses the depth maps into a coloured point cloud, in which the confidence of each point is the number of depth maps that support it (Table~\ref{tab:dense}).
+
+I cleaned the point clouds by hand, removing floating points, noise along the outline of the statues (points that take the colour of the sky behind) and the ground around the pedestal.
+Filtering by confidence helped me find the noise, but I did not delete all low-confidence points: some are real detail seen in only a few images, such as the torch of Liberty and surfaces seen only at grazing angles.
+Cleaning removed 14\,\% of the points for Liberty and 9\,\% for Bocca (Figure~\ref{fig:pointclouds}).
+Surfaces facing upwards, such as the tops of the heads, are missing from both clouds, because no photo was taken from above them (camera tilt in Table~\ref{tab:capture-properties}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Dense reconstruction results}\label{tab:dense}
+    \small
+    \begin{tabular}{l rr}
+        \toprule
+         & \textbf{Statue of Liberty} & \textbf{Bocca della Verità} \\
+        \midrule
+        Depth Maps: Time / Memory & 16\,min 4\,s / 1.39\,GB & 19\,min 18\,s / 2.66\,GB \\
+        Point Cloud: Time / Memory & 10\,min 33\,s / 4.25\,GB & 14\,min 35\,s / 4.56\,GB \\
+        Points (Raw) & 4\,278\,180 & 9\,528\,803 \\
+        Points (Cleaned) & 3\,667\,634 ($-14.3$\,\%) & 8\,667\,187 ($-9.0$\,\%) \\
+        Point Confidence & 1--61 & 1--70 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[height=6cm]{figures/liberty_pointcloud_front.png}
+        \caption{Statue of Liberty}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[height=6cm]{figures/bocca_pointcloud_front.png}
+        \caption{Bocca della Verità}
+    \end{subfigure}
+    \caption{Cleaned point clouds, front view}\label{fig:pointclouds}
+\end{figure}
+
+\begin{thebibliography}{1}
+\bibitem{over2021} J.~R. Over et al., \emph{Processing coastal imagery with Agisoft Metashape Professional Edition, version 1.6: Structure from motion workflow documentation}, U.S. Geological Survey Open-File Report 2021--1039 (2021), \url{https://doi.org/10.3133/ofr20211039}
+\end{thebibliography}
 
 \end{document}
