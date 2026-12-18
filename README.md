@@ -27,7 +27,7 @@ The full method and results are in the report: [docs/report.pdf](docs/report.pdf
 
 ## Downloads
 
-The photos and the reconstructions can be downloaded from the [v1.0 release](https://github.com/attaulhaleem/statues-photogrammetry/releases/tag/v1.0), one archive per statue:
+The photos and the reconstructions can be downloaded from the [latest release](https://github.com/attaulhaleem/statues-photogrammetry/releases/latest), one archive per statue:
 
 | File | Contents |
 |---|---|
