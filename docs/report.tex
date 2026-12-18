@@ -1,6 +1,6 @@
-\documentclass[12pt]{article}
+\documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=2cm]{geometry}
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{subcaption}
@@ -13,6 +13,9 @@
 
 % Left-aligned X column: wraps long text without stretching the spaces
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% Placeholder for values still to be filled in (Bocca)
+\newcommand{\tbd}{\textcolor{red}{\textbf{TBD}}}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
@@ -97,8 +100,7 @@ GPS positions are only accurate to about 15\,m, so I scale the models with my ow
         Camera Path & 4 loops at 3 heights, ${\approx}7^\circ$ apart & 4 loops, ${\approx}9^\circ$ apart \& close-ups \\
         Camera Tilt & $+11^\circ$ to $+31^\circ$ & $-12^\circ$ to $+40^\circ$ \\
         Access & Raised high; surrounded by bush & Within reach \\
-        Scale Reference & Pedestal length \& width & Pedestal \& statue features \\
-        Pedestal Footprint & 87\,$\times$\,87\,cm & 85\,$\times$\,85\,cm \\
+        Scale References & Pedestal 87\,$\times$\,87\,cm; statue base 74\,$\times$\,74\,cm & Statue base 64.5\,$\times$\,43\,cm; disc on the column 18\,cm \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -110,7 +112,7 @@ I processed both datasets in Agisoft Metashape Professional 2.3.2 on a MacBook A
 \subsection{Alignment}
 
 Metashape rates the quality of each image from 0 to 1, based on the sharpness of its sharpest region.
-All images scored above the recommended threshold of 0.5, so I kept all of them: the lowest scores were 0.78 for Liberty and 0.58 for Bocca, where the close-ups score lowest.
+All images scored above the recommended threshold of 0.5, so I kept all of them: the lowest scores were 0.78 for Liberty and 0.58 for Bocca.
 
 Alignment detects key points in each image, matches them across images and, with Structure from Motion (SfM), estimates the camera poses, the intrinsics (self-calibration) and the 3D positions of the matched points (tie points).
 A bundle adjustment then refines all of them together by minimising the reprojection error.
@@ -129,6 +131,9 @@ I disabled the camera GPS positions so that their 15\,m error does not affect th
         Optimisation & Tie point filters (levels for Liberty / Bocca): reconstruction uncertainty 25 / 13; projection accuracy 3 / 3.5; reprojection error 0.9 then 0.7 / 1.0 then 0.8; optimised $f$, $c_x$, $c_y$, $k_1$--$k_3$, $p_1$, $p_2$ \\
         Depth Maps & Quality High (half resolution); depth filtering Mild; up to 16 neighbouring images \\
         Point Cloud & From depth maps; point colours and confidence calculated; cleaned manually \\
+        Mesh & From the cleaned point cloud; surface type Arbitrary; 2\,000\,000 faces; interpolation enabled; vertex colours; cleaned by confidence, polygon size and component size; small holes closed \\
+        Texture & Diffuse map from the images; generic mapping; Average blending; one 8192\,$\times$\,8192\,px page; hole filling \\
+        Scaling & Local coordinates (m); markers on measured features; scale bars with accuracy 1\,cm, mostly sides as control and diagonals as check \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -173,8 +178,8 @@ Metashape then fuses the depth maps into a coloured point cloud, in which the co
 
 I cleaned the point clouds by hand, removing floating points, noise along the outline of the statues (points that take the colour of the sky behind) and the ground around the pedestal.
 Filtering by confidence helped me find the noise, but I did not delete all low-confidence points: some are real detail seen in only a few images, such as the torch of Liberty and surfaces seen only at grazing angles.
-Cleaning removed 14\,\% of the points for Liberty and 9\,\% for Bocca (Figure~\ref{fig:pointclouds}).
-Surfaces facing upwards, such as the tops of the heads, are missing from both clouds, because no photo was taken from above them (camera tilt in Table~\ref{tab:capture-properties}).
+Cleaning removed 14\,\% of the points for Liberty and 9\,\% for Bocca (Figure~\ref{fig:models}).
+Surfaces facing upwards, such as the tops of the heads, are missing from both clouds, because no photo was taken from above them: the statues stand on high pedestals, and I had neither a selfie stick with a remote trigger nor a drone to photograph them from above.
 
 \begin{table}[htbp]
     \centering
@@ -187,7 +192,7 @@ Surfaces facing upwards, such as the tops of the heads, are missing from both cl
         Depth Maps: Time / Memory & 16\,min 4\,s / 1.39\,GB & 19\,min 18\,s / 2.66\,GB \\
         Point Cloud: Time / Memory & 10\,min 33\,s / 4.25\,GB & 14\,min 35\,s / 4.56\,GB \\
         Points (Raw) & 4\,278\,180 & 9\,528\,803 \\
-        Points (Cleaned) & 3\,667\,634 ($-14.3$\,\%) & 8\,667\,187 ($-9.0$\,\%) \\
+        Points (Cleaned) & 3\,667\,448 ($-14.3$\,\%) & 8\,667\,187 ($-9.0$\,\%) \\
         Point Confidence & 1--61 & 1--70 \\
         \bottomrule
     \end{tabular}
@@ -195,21 +200,76 @@ Surfaces facing upwards, such as the tops of the heads, are missing from both cl
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.3\textwidth}
+    \begin{subfigure}[b]{0.2\textwidth}
         \centering
         \includegraphics[height=6cm]{figures/liberty_pointcloud_front.png}
-        \caption{Statue of Liberty}
+        \caption{Liberty, cloud}
     \end{subfigure}
-    \begin{subfigure}[b]{0.3\textwidth}
+    \begin{subfigure}[b]{0.2\textwidth}
+        \centering
+        \includegraphics[height=6cm]{figures/liberty_height.png}
+        \caption{Liberty, mesh}\label{fig:liberty-height}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[height=6cm]{figures/bocca_pointcloud_front.png}
-        \caption{Bocca della Verità}
+        \caption{Bocca, cloud}
     \end{subfigure}
-    \caption{Cleaned point clouds, front view}\label{fig:pointclouds}
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[height=6cm]{figures/bocca_height.png}
+        \caption{Bocca, mesh}\label{fig:bocca-height}
+    \end{subfigure}
+    \caption{Cleaned point clouds and textured meshes, front view. The lines in (\subref{fig:liberty-height}) and (\subref{fig:bocca-height}) are heights measured on the scaled models.}\label{fig:models}
 \end{figure}
 
-\begin{thebibliography}{1}
+\subsection{Mesh and Texture}
+
+I first built the meshes from the depth maps, but where no image saw the surface, the interpolation bridged the gaps with large, lumpy polygons.
+Building them from the cleaned point clouds instead gave fewer artefacts, as it reuses the manual cleaning (Table~\ref{tab:processing}).
+I then removed faces with low confidence, oversized faces and small disconnected pieces with Metashape's filters, and closed the remaining small holes (Table~\ref{tab:results}).
+
+The faces added by closing holes have no colour of their own, so I textured the meshes: Metashape unwraps each mesh into a single 8192\,$\times$\,8192\,px texture and fills it by projecting the images onto the surface.
+I used Average blending, which averages all images that see each part of the surface: the tops of the statues are only seen at grazing angles, against the sky, so taking their colour from a single image turns them sky-blue, while averaging reduces this at the cost of a slightly softer texture.
+Hole filling covers the faces that no image sees (Figure~\ref{fig:models}).
+
+\subsection{Scaling}
+
+Without GPS, the reconstruction has an arbitrary scale, so I scaled it with my tape measurements, which I photographed and included with the datasets (Table~\ref{tab:capture-properties}).
+For Liberty, I measured two squares that are easy to locate in the images: the stone pedestal (87\,cm) and the bronze base of the statue (74\,cm).
+For Bocca, I measured the rectangular marble base of the statue (64.5\,$\times$\,43\,cm) and a disc on the column (18\,cm).
+I placed a marker on each corner and on both ends of the disc by hand, in several images taken from different sides, from which Metashape triangulates its 3D position.
+Between the markers I created scale bars with the measured lengths and an accuracy of 1\,cm.
+The control bars (the sides, apart from one on Bocca) define the scale, while the check bars, which do not affect the solution, test it: the diagonals, whose length I computed from the sides assuming right angles, the remaining side of the Bocca base and the disc.
+After switching each chunk to a local coordinate system in metres and updating the transform, Metashape reports the difference between the measured and the modelled length of each bar (Table~\ref{tab:results}).
+
+The RMS error is 2--3\,mm on the control bars and 1--4\,mm on the check bars, with a maximum of 8\,mm, close to the precision of a tape measurement; the disc, on a different part of the statue, is off by only 1\,mm.
+As an independent check of the whole model, I measured the height of each statue on the scaled model (Figure~\ref{fig:models}).
+Liberty measures 2.871\,m from the bottom of its bronze base to the top of the flame, only 21\,mm (0.7\,\%) more than the published height of 2.85\,m~\cite{francefr}.
+Bocca measures 1.625\,m from the bottom of its marble base to the top of the mask; I found no published height to compare it with.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mesh, texture and scaling results}\label{tab:results}
+    \small
+    \begin{tabular}{l rr}
+        \toprule
+         & \textbf{Statue of Liberty} & \textbf{Bocca della Verità} \\
+        \midrule
+        Mesh: Time / Memory & 39\,s / 1.04\,GB & 1\,min 25\,s / 2.52\,GB \\
+        Texture Blending: Time / Memory & 43\,s / 1.39\,GB & 39\,s / 1.46\,GB \\
+        Faces / Vertices & 2\,077\,424 / 1\,038\,156 & 2\,621\,594 / 1\,310\,268 \\
+        Scale Bars: Control / Check & 8 / 4 & 3 / 4 \\
+        Control Error: RMS / Max & 3 / 8\,mm & 2 / 3\,mm \\
+        Check Error: RMS / Max & 4 / 6\,mm & 1 / 2\,mm \\
+        Height: Model / Published & 2.871\,m / 2.85\,m & 1.625\,m / n/a \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{thebibliography}{2}
 \bibitem{over2021} J.~R. Over et al., \emph{Processing coastal imagery with Agisoft Metashape Professional Edition, version 1.6: Structure from motion workflow documentation}, U.S. Geological Survey Open-File Report 2021--1039 (2021), \url{https://doi.org/10.3133/ofr20211039}
+\bibitem{francefr} France.fr, \emph{Wist je dat Parijs wel zes vrijheidsbeelden telt?} (in Dutch), \url{https://www.france.fr/nl/artikel/vrijheidsbeelden-parijs/}
 \end{thebibliography}
 
 \end{document}
