@@ -1,23 +1,24 @@
 #!/bin/bash
-# Export selected EXIF tags of each dataset into CSV files
-cd "$(dirname "$0")/.."
-DATASETS_FOLDER="datasets"
+# Export selected EXIF tags of the photos in a folder into a CSV file
+# Usage: scripts/create_metadata_csv.sh <photo_folder> <output.csv>
+set -e
 
-for d in $DATASETS_FOLDER/*/; do
-    dataset_name=$(basename "$d")
-    output_file="$DATASETS_FOLDER/$dataset_name/metadata.csv"
+if [ $# -ne 2 ]; then
+    echo "Usage: $0 <photo_folder> <output.csv>" >&2
+    exit 1
+fi
+photo_folder=$1
+output_file=$2
 
-    exiftool -ext jpg -csv -n \
-        -FileName -FileSize \
-        -SubSecDateTimeOriginal \
-        -Model -LensModel -FocalLength -FocalLengthIn35mmFormat -DigitalZoomRatio \
-        -ImageWidth -ImageHeight -Orientation -FocusPosition \
-        -ExposureTime -FNumber -ISO -BrightnessValue -LightValue \
-        -ColorTemperature -SignalToNoiseRatio -CompositeImage -HDRGain \
-        -GPSLatitude -GPSLongitude -GPSAltitude -GPSHPositioningError -GPSImgDirection \
-        -AccelerationVector \
-        -RegionType -RegionAreaX -RegionAreaY -RegionAreaW -RegionAreaH \
-        "$d" > "$output_file"
-    echo "Metadata for '$dataset_name' saved to '$output_file'"
-done
-
+exiftool -ext jpg -csv -n \
+    -FileName -FileSize \
+    -SubSecDateTimeOriginal \
+    -Model -LensModel -FocalLength -FocalLengthIn35mmFormat -DigitalZoomRatio \
+    -ImageWidth -ImageHeight -Orientation -FocusPosition \
+    -ExposureTime -FNumber -ISO -BrightnessValue -LightValue \
+    -ColorTemperature -SignalToNoiseRatio -CompositeImage -HDRGain \
+    -GPSLatitude -GPSLongitude -GPSAltitude -GPSHPositioningError -GPSImgDirection \
+    -AccelerationVector \
+    -RegionType -RegionAreaX -RegionAreaY -RegionAreaW -RegionAreaH \
+    "$photo_folder" > "$output_file"
+echo "Metadata of '$photo_folder' saved to '$output_file'"

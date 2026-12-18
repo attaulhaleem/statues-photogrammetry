@@ -13,3 +13,6 @@ _minted*/
 
 # Python
 *.pyc
+
+# Releases
+releases/
