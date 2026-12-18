@@ -58,11 +58,17 @@ statue_of_liberty/
 
 ## Repository
 
-| Path | Contents |
-|---|---|
-| `docs/report.tex`, `docs/report.pdf`, `docs/figures/` | Report with the analysis and results |
-| `scripts/create_metadata_csv.sh` | Writes the EXIF metadata of a folder of photos to a CSV file using ExifTool |
-| `scripts/analyze_metadata.py` | Summarises the metadata of one or more datasets, e.g. capture times, camera settings and compass coverage |
+```
+statues-photogrammetry/
+├── README.md
+├── docs/
+│   ├── report.pdf                 report with the method, analysis and results
+│   ├── report.tex                 LaTeX source of the report
+│   └── figures/                   images used in the report and this README
+└── scripts/
+    ├── create_metadata_csv.sh     writes the EXIF metadata of a folder of photos to a CSV file (needs ExifTool)
+    └── analyze_metadata.py        summarises the metadata of one or more datasets (needs NumPy and pandas)
+```
 
 The archives already contain `metadata.csv`. To regenerate it and analyse both datasets, pass the paths of the unzipped archives:
 

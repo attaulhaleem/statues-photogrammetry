@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[margin=2cm]{geometry}
 \usepackage{graphicx}
@@ -283,9 +283,24 @@ Bocca measures 1.625\,m from the bottom of its marble base to the top of the mas
 \section{Conclusion and Limitations}
 
 With about 180--190 handheld phone photos per statue, Metashape aligned every image with an RMS reprojection error below 1\,px, and the scaled models match my tape measurements within 8\,mm.
-The main limitation is coverage: surfaces facing upwards, such as the tops of the heads, are missing from both point clouds and only interpolated in the meshes, because no photo was taken from above them.
+The main limitation is coverage: surfaces facing upwards, such as the tops of the heads, are missing from both point clouds (Figure~\ref{fig:top}) and only interpolated in the meshes, because no photo was taken from above them.
 The statues stand on high pedestals, and I had neither a selfie stick with a remote trigger nor a drone to photograph them from above.
 The scale also rests on a few hand-placed markers, and only Liberty has a published height to check it against.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[height=4cm]{figures/liberty_pointcloud_top.png}
+        \caption{Liberty}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[height=4cm]{figures/bocca_pointcloud_top.png}
+        \caption{Bocca}
+    \end{subfigure}
+    \caption{Cleaned point clouds seen from above. The tops of the heads are open because no photo covers them.}\label{fig:top}
+\end{figure}
 
 {\small
 \begin{thebibliography}{2}
