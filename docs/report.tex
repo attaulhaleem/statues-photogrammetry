@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{subcaption}
+\captionsetup{font=small, skip=4pt}
 \usepackage[table]{xcolor}
 \usepackage{amsmath}
 \usepackage{multirow}
@@ -14,11 +15,13 @@
 % Left-aligned X column: wraps long text without stretching the spaces
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
-% Placeholder for values still to be filled in (Bocca)
-\newcommand{\tbd}{\textcolor{red}{\textbf{TBD}}}
-
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
+
+% Tighter spacing around floats, to fit the 5-page limit
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
 \title{Photogrammetric Reconstruction of Statues\\\large Advanced Computer Vision \& 3D Reconstruction}
 \author{Atta ul HALEEM}
@@ -37,17 +40,27 @@ The datasets and the 3D reconstructions are available at \href{https://github.co
 
 \begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.45\textwidth}
+    \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[height=5cm]{figures/liberty_3879.jpg}
         \caption{Statue of Liberty}\label{fig:liberty}
     \end{subfigure}
-    \begin{subfigure}[b]{0.45\textwidth}
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[height=5cm]{figures/liberty_depth.png}
+        \caption{Liberty, depth map}\label{fig:liberty-depth}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.24\textwidth}
         \centering
         \includegraphics[height=5cm]{figures/bocca_3587.jpg}
         \caption{Bocca della Verità}\label{fig:bocca}
     \end{subfigure}
-    \caption{The two statues in the Jardin du Luxembourg}\label{fig:statues}
+    \begin{subfigure}[b]{0.24\textwidth}
+        \centering
+        \includegraphics[height=5cm]{figures/bocca_depth.png}
+        \caption{Bocca, depth map}\label{fig:bocca-depth}
+    \end{subfigure}
+    \caption{The two statues in the Jardin du Luxembourg (images IMG\_3879 and IMG\_3587) and their depth maps (Section~\ref{sec:dense}), coloured from near (red) to far (blue)}\label{fig:statues}
 \end{figure}
 
 \subsection{Acquisition}
@@ -85,7 +98,7 @@ For Bocca della Verità, I also took close-ups of its details (Table~\ref{tab:ca
 I extracted the EXIF metadata of all images with ExifTool and analysed it with a Python script.
 All images share the same camera, focal length and resolution, and focus and exposure stay constant within each AE/AF lock.
 The compass headings confirm full 360$^\circ$ coverage with no gap wider than 10$^\circ$ (Table~\ref{tab:capture-properties}).
-Converted to pixels, the EXIF focal length (5.1\,mm, 26\,mm equivalent) gives $f \approx 3030$\,px, which I later compare with the focal length estimated by self-calibration.
+Converted to pixels, the EXIF focal length (5.1\,mm, 26\,mm equivalent) gives $f \approx 3028$\,px, which I later compare with the focal length estimated by self-calibration.
 GPS positions are only accurate to about 15\,m, so I scale the models with my own tape measurements.
 
 \begin{table}[htbp]
@@ -117,7 +130,6 @@ All images scored above the recommended threshold of 0.5, so I kept all of them:
 Alignment detects key points in each image, matches them across images and, with Structure from Motion (SfM), estimates the camera poses, the intrinsics (self-calibration) and the 3D positions of the matched points (tie points).
 A bundle adjustment then refines all of them together by minimising the reprojection error.
 All images of a chunk form a single calibration group, initialised from the EXIF with $f = 3028$\,px, matching the value in Section~\ref{sec:metadata}.
-I disabled the camera GPS positions so that their 15\,m error does not affect the scale of the model.
 
 \begin{table}[htbp]
     \centering
@@ -170,16 +182,16 @@ The calibrated focal lengths, 3057 and 3050\,px, are within 1\,\% of the EXIF-ba
     \end{tabular}
 \end{table}
 
-\subsection{Dense Reconstruction}
+\subsection{Dense Reconstruction}\label{sec:dense}
 
 From the optimised cameras, Metashape computes a depth map for each image by stereo matching it with up to 16 overlapping images.
-I used High quality, which matches the images at half resolution (2016\,$\times$\,1512\,px, about 1.3\,mm per pixel at 2\,m), and Mild depth filtering, which removes outliers but keeps small details such as the crown rays of Liberty.
+I used High quality, which matches the images at half resolution (2016\,$\times$\,1512\,px), and Mild depth filtering, which removes outliers but keeps small details such as the crown rays of Liberty.
+The depth maps cover the statues densely, apart from small gaps on the dark bronze of Liberty, and also include parts of the background (Figure~\ref{fig:statues}).
 Metashape then fuses the depth maps into a coloured point cloud, in which the confidence of each point is the number of depth maps that support it (Table~\ref{tab:dense}).
 
 I cleaned the point clouds by hand, removing floating points, noise along the outline of the statues (points that take the colour of the sky behind) and the ground around the pedestal.
 Filtering by confidence helped me find the noise, but I did not delete all low-confidence points: some are real detail seen in only a few images, such as the torch of Liberty and surfaces seen only at grazing angles.
 Cleaning removed 14\,\% of the points for Liberty and 9\,\% for Bocca (Figure~\ref{fig:models}).
-Surfaces facing upwards, such as the tops of the heads, are missing from both clouds, because no photo was taken from above them: the statues stand on high pedestals, and I had neither a selfie stick with a remote trigger nor a drone to photograph them from above.
 
 \begin{table}[htbp]
     \centering
@@ -239,6 +251,7 @@ Without GPS, the reconstruction has an arbitrary scale, so I scaled it with my t
 For Liberty, I measured two squares that are easy to locate in the images: the stone pedestal (87\,cm) and the bronze base of the statue (74\,cm).
 For Bocca, I measured the rectangular marble base of the statue (64.5\,$\times$\,43\,cm) and a disc on the column (18\,cm).
 I placed a marker on each corner and on both ends of the disc by hand, in several images taken from different sides, from which Metashape triangulates its 3D position.
+
 Between the markers I created scale bars with the measured lengths and an accuracy of 1\,cm.
 The control bars (the sides, apart from one on Bocca) define the scale, while the check bars, which do not affect the solution, test it: the diagonals, whose length I computed from the sides assuming right angles, the remaining side of the Bocca base and the disc.
 After switching each chunk to a local coordinate system in metres and updating the transform, Metashape reports the difference between the measured and the modelled length of each bar (Table~\ref{tab:results}).
@@ -267,9 +280,18 @@ Bocca measures 1.625\,m from the bottom of its marble base to the top of the mas
     \end{tabular}
 \end{table}
 
+\section{Conclusion and Limitations}
+
+With about 180--190 handheld phone photos per statue, Metashape aligned every image with an RMS reprojection error below 1\,px, and the scaled models match my tape measurements within 8\,mm.
+The main limitation is coverage: surfaces facing upwards, such as the tops of the heads, are missing from both point clouds and only interpolated in the meshes, because no photo was taken from above them.
+The statues stand on high pedestals, and I had neither a selfie stick with a remote trigger nor a drone to photograph them from above.
+The scale also rests on a few hand-placed markers, and only Liberty has a published height to check it against.
+
+{\small
 \begin{thebibliography}{2}
 \bibitem{over2021} J.~R. Over et al., \emph{Processing coastal imagery with Agisoft Metashape Professional Edition, version 1.6: Structure from motion workflow documentation}, U.S. Geological Survey Open-File Report 2021--1039 (2021), \url{https://doi.org/10.3133/ofr20211039}
 \bibitem{francefr} France.fr, \emph{Wist je dat Parijs wel zes vrijheidsbeelden telt?} (in Dutch), \url{https://www.france.fr/nl/artikel/vrijheidsbeelden-parijs/}
 \end{thebibliography}
+}
 
 \end{document}
